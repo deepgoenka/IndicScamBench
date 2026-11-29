@@ -1,0 +1,84 @@
+
+version: "1.0"
+
+project: "IndicScamBench"
+
+sources:
+
+  - source_id: "uci_sms_spam"
+    name: "SMS Spam Collection"
+    publisher: "UCI Machine Learning Repository"
+    url: "https://archive.ics.uci.edu/dataset/228/sms+spam+collection"
+    license: "Original authors retain copyright; verify redistribution terms"
+    language: ["English"]
+    data_type: "SMS"
+    original_records: 5574
+    original_unique_normalized_records: 5159
+    scamshield_overlap_records: 5154
+    unmatched_original_records: 5
+    original_labels:
+      ham: 4827
+      spam: 747
+    status: "source_overlap_verified"
+    notes: "Exact normalized-message comparison against all ScamShield splits. Five unique original messages were unmatched."
+
+  - source_id: "smishing_dataset"
+    name: "Smishing Dataset"
+    publisher: "Original dataset publisher"
+    url: null
+    license: "Pending verification"
+    language: ["English", "Hinglish"]
+    data_type: "SMS"
+    original_records: 55475
+    status: "under_review"
+    notes: "Contains 55475 records. Requires source-level license and provenance verification."
+
+  - source_id: "indian_telecom_sms"
+    name: "Indian Telecom SMS"
+    publisher: "ScamShield dataset"
+    url: "https://huggingface.co/datasets/sidzzz07/scamshield-dataset"
+    license: "Pending verification"
+    language: ["English", "Hindi", "Hinglish"]
+    data_type: "SMS"
+    original_records: 1627
+    status: "under_review"
+
+  - source_id: "kaggle_hindi_merged"
+    name: "Kaggle Hindi Merged"
+    publisher: "ScamShield dataset"
+    url: "https://huggingface.co/datasets/sidzzz07/scamshield-dataset"
+    license: "Pending verification"
+    language: ["Hindi"]
+    data_type: "SMS"
+    original_records: 3652
+    status: "under_review"
+
+  - source_id: "hinglish_cyber_scam"
+    name: "Indian Cyber Scam Hinglish"
+    publisher: "ysangam"
+    url: "https://huggingface.co/datasets/ysangam/Indian_Cyber_Scam_Hinglish"
+    license: "Pending verification"
+    language: ["Hinglish"]
+    data_type: "SMS"
+    original_records: 597
+    status: "under_review"
+
+  - source_id: "synthetic_tier_c"
+    name: "Synthetic Tier C"
+    publisher: "ScamShield dataset"
+    url: "https://huggingface.co/datasets/sidzzz07/scamshield-dataset"
+    license: "Synthetic data; verify generation terms"
+    language: ["English", "Hindi", "Hinglish"]
+    data_type: "Synthetic SMS"
+    original_records: 3720
+    status: "under_review"
+
+  - source_id: "benchmark_ground_truth"
+    name: "Benchmark Ground Truth"
+    publisher: "ScamShield dataset"
+    url: "https://huggingface.co/datasets/sidzzz07/scamshield-dataset"
+    license: "Pending verification"
+    language: ["English", "Hindi", "Hinglish"]
+    data_type: "SMS"
+    original_records: 40
+    status: "under_review"

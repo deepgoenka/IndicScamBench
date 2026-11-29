@@ -1,0 +1,58 @@
+
+version: "0.1"
+project: "IndicScamBench"
+
+principles:
+  preserve_raw_data: true
+  never_overwrite_source_files: true
+  retain_source_provenance: true
+  keep_ambiguous_records_for_review: true
+  no_majority_vote_for_conflicts: true
+
+text:
+  normalization:
+    unicode: "NFKC"
+    trim_whitespace: true
+    collapse_repeated_whitespace: true
+    casefold_for_duplicate_detection_only: true
+    preserve_original_text: true
+
+duplicates:
+  detection_key: "normalized_text"
+  identical_text_same_label:
+    action: "retain_one_canonical_record_and_record_all_source_ids"
+  identical_text_conflicting_label:
+    action: "quarantine_for_manual_review"
+  near_duplicates:
+    action: "flag_only"
+
+labels:
+  target_task: "binary_scam_detection"
+  canonical_definitions:
+    "0": "Benign: not a scam or phishing attempt"
+    "1": "Scam: deceptive attempt to obtain money, credentials, OTPs, personal information, or unauthorized action"
+  source_label_mapping:
+    action: "preserve_original_labels_and_map_only_after_reviewing_source_definitions"
+  missing_or_invalid:
+    action: "quarantine_for_review"
+  spam_is_not_equivalent_to_smishing: true
+  marketing_or_service_notifications:
+    action: "do_not_automatically_label_as_scam; review_using_annotation_guidelines"
+  weak_labels:
+    action: "retain_separately_from_manually_verified_labels"
+
+splits:
+  rebuild_after_deduplication: true
+  group_by_normalized_text: true
+  prevent_duplicate_groups_across_splits: true
+
+provenance:
+  retain_source_dataset: true
+  retain_source_record_id: true
+  retain_original_split: true
+  retain_license_and_citation_metadata: true
+
+review:
+  conflicting_labels: "manual_review"
+  synthetic_data: "keep_separate_from_real_world_test_set"
+  benchmark_ground_truth: "separate_high_quality_evaluation_subset"

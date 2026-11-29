@@ -1,0 +1,13 @@
+
+.venv/
+.git/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.env
+.env.*
+.ipynb_checkpoints/
+
+# Dataset files and local caches
+data/
