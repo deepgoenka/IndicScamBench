@@ -9,7 +9,7 @@ sources:
     name: "SMS Spam Collection"
     publisher: "UCI Machine Learning Repository"
     url: "https://archive.ics.uci.edu/dataset/228/sms+spam+collection"
-    license: "Original authors retain copyright; verify redistribution terms"
+    license: "CC BY 4.0 (Creative Commons Attribution 4.0 International)"
     language: ["English"]
     data_type: "SMS"
     original_records: 5574
@@ -20,65 +20,76 @@ sources:
       ham: 4827
       spam: 747
     status: "source_overlap_verified"
-    notes: "Exact normalized-message comparison against all ScamShield splits. Five unique original messages were unmatched."
+    notes: "Exact normalized-message comparison against all ScamShield splits. Five unique original messages were unmatched. License verified 2026-12-19 at https://archive.ics.uci.edu/dataset/228/sms+spam+collection (previously 'Original authors retain copyright; verify redistribution terms'): CC BY 4.0, permits sharing/adaptation for any purpose provided attribution is given. Cite: Almeida, T. & Hidalgo, J. (2011). SMS Spam Collection [Dataset]. UCI Machine Learning Repository. DOI 10.24432/C5CC84. See reports/licensing_verification.md."
 
   - source_id: "smishing_dataset"
     name: "Smishing Dataset"
-    publisher: "Original dataset publisher"
-    url: null
-    license: "Pending verification"
+    publisher: "Unconfirmed — likely Shaghayegh Hosseinpour (see notes)"
+    url: "https://github.com/shaghayegh-hp/Smishing_Dataset"
+    license: "Unconfirmed — no formal license found on the candidate source; it states research/academic use only"
     language: ["English", "Hinglish"]
     data_type: "SMS"
-    original_records: 55475
-    status: "under_review"
-    notes: "Contains 55475 records. Requires source-level license and provenance verification."
+    original_records: 84863
+    status: "redistribution_assumed_unverified"
+    redistribution_decision: "ASSUMED, NOT VERIFIED. Project owner explicitly decided 2026-12-19 to assume redistribution permission is granted for this source and proceed with public-release planning on that basis, despite no confirmed license (see license field/notes below). This is a deliberate risk acceptance by the project owner, not a finding from the original rights-holder. Recorded here transparently per the project's 'never claim something is verified unless it was' principle — do not read 'status' or this field as meaning the license question was actually resolved. See reports/licensing_verification.md addendum (2026-12-19)."
+    notes: "Contains 84,863 records. original_records corrected 2026-12-16: this entry previously said 55,475, which did not match the actual row count of data/raw/external/smishing_dataset/Combined-Labeled-Dataset.csv (verified repeatedly during the Smishing label-quality/dedup audits in docs/DAILY_LOG.md). Licensing investigated 2026-12-19 (reports/licensing_verification.md): user suggested https://github.com/shaghayegh-hp/Smishing_Dataset as the probable origin. Fetched 2026-12-19: this repo's README describes the same column names (message, spam label, smishing label) and the same filename (Combined-Labeled-Dataset.csv), a strong structural match, but gives no row count, so the exact 84,863-row match is NOT independently confirmed. The repo has no LICENSE file; its README states only 'free to use for academic and research purposes, please cite appropriately' (citing a paper via DOI https://dl.acm.org/doi/10.1145/3734477.3736147), which is not a formal redistribution license. This remains the project's highest licensing risk at the evidence level; see redistribution_decision above for how the project is proceeding despite this."
 
   - source_id: "indian_telecom_sms"
     name: "Indian Telecom SMS"
     publisher: "ScamShield dataset"
     url: "https://huggingface.co/datasets/sidzzz07/scamshield-dataset"
-    license: "Pending verification"
+    license: "MIT (ScamShield-distribution level only; original-source license not independently verified)"
     language: ["English", "Hindi", "Hinglish"]
     data_type: "SMS"
-    original_records: 1627
-    status: "under_review"
+    original_records: 2033
+    status: "redistribution_assumed_unverified"
+    redistribution_decision: "ASSUMED, NOT VERIFIED. Project owner explicitly decided 2026-12-19 to assume redistribution permission is granted for this source and proceed with public-release planning on that basis, despite no confirmed origin-level license (ScamShield's own MIT only covers its repackaging). This is a deliberate risk acceptance by the project owner, not a finding from the original rights-holder. See reports/licensing_verification.md addendum (2026-12-19)."
+    notes: "original_records corrected 2026-12-16 from a prior stale value of 1,627 to match the live count of rows tagged source_dataset='Indian_Telecom_SMS' in the sidzzz07/scamshield-dataset ScamShield HF dataset. This source is a sub-group inside ScamShield itself, identified by its source_dataset column, not a separate downloadable file. Within-tag duplicate/label audit performed 2026-12-16 (see reports/scamshield_subsource_audit.md): 0 internal duplicates, 0 label conflicts. 1 record involved in the pre-existing ScamShield cross-split leakage set. License checked 2026-12-19 (reports/licensing_verification.md): ScamShield's HF card declares MIT, but says nothing about this sub-source's own origin or license — MIT only covers ScamShield's repackaging, not confirmed origin rights. Not yet cleared for confident public redistribution."
 
   - source_id: "kaggle_hindi_merged"
     name: "Kaggle Hindi Merged"
     publisher: "ScamShield dataset"
     url: "https://huggingface.co/datasets/sidzzz07/scamshield-dataset"
-    license: "Pending verification"
+    license: "MIT (ScamShield-distribution level only; original-source license not independently verified)"
     language: ["Hindi"]
     data_type: "SMS"
-    original_records: 3652
-    status: "under_review"
+    original_records: 4567
+    status: "redistribution_assumed_unverified"
+    redistribution_decision: "ASSUMED, NOT VERIFIED. Project owner explicitly decided 2026-12-19 to assume redistribution permission is granted for this source and proceed with public-release planning on that basis, despite no confirmed origin-level license (ScamShield's own MIT only covers its repackaging). This is a deliberate risk acceptance by the project owner, not a finding from the original rights-holder. See reports/licensing_verification.md addendum (2026-12-19)."
+    notes: "original_records corrected 2026-12-16 from a prior stale value of 3,652 to match the live count of rows tagged source_dataset='Kaggle_Hindi_Merged' in the sidzzz07/scamshield-dataset ScamShield HF dataset. This source is a sub-group inside ScamShield itself, identified by its source_dataset column, not a separate downloadable file. Within-tag duplicate/label audit performed 2026-12-16 (see reports/scamshield_subsource_audit.md): 0 internal duplicates, 0 label conflicts. License checked 2026-12-19 (reports/licensing_verification.md): ScamShield's HF card declares MIT, but says nothing about this sub-source's own origin or license — MIT only covers ScamShield's repackaging, not confirmed origin rights. Not yet cleared for confident public redistribution."
 
   - source_id: "hinglish_cyber_scam"
     name: "Indian Cyber Scam Hinglish"
     publisher: "ysangam"
     url: "https://huggingface.co/datasets/ysangam/Indian_Cyber_Scam_Hinglish"
-    license: "Pending verification"
+    license: "MIT (ScamShield-distribution level only; original upstream unreachable, cannot be independently verified)"
     language: ["Hinglish"]
     data_type: "SMS"
-    original_records: 597
-    status: "under_review"
+    original_records: 743
+    status: "redistribution_assumed_unverified"
+    redistribution_decision: "ASSUMED, NOT VERIFIED. Project owner explicitly decided 2026-12-19 to assume redistribution permission is granted for this source and proceed with public-release planning on that basis, despite the original upstream being unreachable and no confirmed origin-level license (ScamShield's own MIT only covers its repackaging). This is the project's highest-risk assumption since the original terms cannot be checked at all. This is a deliberate risk acceptance by the project owner, not a finding from the original rights-holder. See reports/licensing_verification.md addendum (2026-12-19)."
+    notes: "original_records corrected 2026-12-16 from a prior stale value of 597 to match the live count of rows tagged source_dataset='ysangam/Indian_Cyber_Scam_Hinglish' in the sidzzz07/scamshield-dataset ScamShield HF dataset. This source is a sub-group inside ScamShield itself, identified by its source_dataset column. Within-tag duplicate/label audit performed 2026-12-16 (see reports/scamshield_subsource_audit.md): 0 internal duplicates, 0 label conflicts. Attempted independent verification against this entry's own url (the only one of the 5 ScamShield sub-sources with a non-ScamShield upstream) failed: the upstream repo returned 'RepositoryNotFoundError: 401 ... Repository Not Found' as of 2026-12-16, suggesting it was deleted, renamed, or made private. Treat the 743 embedded records as ScamShield-only content until/unless the upstream becomes reachable again. License checked 2026-12-19 (reports/licensing_verification.md): ScamShield's HF card declares MIT for its own repackaging, but since the original upstream is unreachable, this is the highest licensing risk of the 5 ScamShield sub-sources — its original terms cannot be checked at all. Not cleared for public redistribution."
 
   - source_id: "synthetic_tier_c"
     name: "Synthetic Tier C"
     publisher: "ScamShield dataset"
     url: "https://huggingface.co/datasets/sidzzz07/scamshield-dataset"
-    license: "Synthetic data; verify generation terms"
+    license: "MIT (ScamShield-distribution level; lower origin risk since content is synthetic/generated, not independently verified with publisher)"
     language: ["English", "Hindi", "Hinglish"]
     data_type: "Synthetic SMS"
     original_records: 3720
-    status: "under_review"
+    status: "redistribution_assumed_unverified"
+    redistribution_decision: "ASSUMED, NOT VERIFIED (though lower risk than the other 4 ScamShield sub-sources, since this content is synthetic/generated). Project owner explicitly decided 2026-12-19 to assume redistribution permission is granted for this source and proceed with public-release planning on that basis. This is a deliberate risk acceptance by the project owner, not a finding from the original rights-holder. See reports/licensing_verification.md addendum (2026-12-19)."
+    notes: "original_records verified 2026-12-16 against the live count of rows tagged source_dataset='Synthetic_Tier_C' in the sidzzz07/scamshield-dataset ScamShield HF dataset (matches, no correction needed). This source is a sub-group inside ScamShield itself, identified by its source_dataset column, not a separate downloadable file. Within-tag duplicate/label audit performed 2026-12-16 (see reports/scamshield_subsource_audit.md): 0 internal duplicates, 0 label conflicts. License checked 2026-12-19 (reports/licensing_verification.md): ScamShield's HF card declares MIT. Lower licensing risk than the other 4 sub-sources since this data is synthetic/generated (no separate human-content rights-holder to clear), but this has not been independently confirmed with the publisher."
 
   - source_id: "benchmark_ground_truth"
     name: "Benchmark Ground Truth"
     publisher: "ScamShield dataset"
     url: "https://huggingface.co/datasets/sidzzz07/scamshield-dataset"
-    license: "Pending verification"
+    license: "MIT (ScamShield-distribution level only; original-source license not independently verified)"
     language: ["English", "Hindi", "Hinglish"]
     data_type: "SMS"
-    original_records: 40
-    status: "under_review"
+    original_records: 45
+    status: "redistribution_assumed_unverified"
+    redistribution_decision: "ASSUMED, NOT VERIFIED. Project owner explicitly decided 2026-12-19 to assume redistribution permission is granted for this source and proceed with public-release planning on that basis, despite no confirmed origin-level license (ScamShield's own MIT only covers its repackaging). This is a deliberate risk acceptance by the project owner, not a finding from the original rights-holder. See reports/licensing_verification.md addendum (2026-12-19)."
+    notes: "original_records corrected 2026-12-16 from a prior stale value of 40 to match the live count of rows tagged source_dataset='Benchmark_Ground_Truth' in the sidzzz07/scamshield-dataset ScamShield HF dataset. This source is a sub-group inside ScamShield itself, identified by its source_dataset column, not a separate downloadable file. Within-tag duplicate/label audit performed 2026-12-16 (see reports/scamshield_subsource_audit.md): 0 internal duplicates, 0 label conflicts. 1 cross-tag label conflict with Smishing_Dataset found (a Telenor promo message), already resolved via data/processed/cross_source/cross_source_canonical_labels.csv. License checked 2026-12-19 (reports/licensing_verification.md): ScamShield's HF card declares MIT, but says nothing about this sub-source's own origin or license — MIT only covers ScamShield's repackaging, not confirmed origin rights. Not yet cleared for confident public redistribution."

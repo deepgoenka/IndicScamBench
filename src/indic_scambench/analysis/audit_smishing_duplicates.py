@@ -7,38 +7,29 @@ PATH = (
 )
 
 
-def main():
-    df = pd.read_csv(PATH)
-
-    # Normalize message text for comparison.
-    df["normalized"] = (
-        df["message"]
-        .astype(str)
+def normalize_text(series):
+    return (
+        series.astype("string")
         .str.lower()
         .str.strip()
         .str.replace(r"\s+", " ", regex=True)
     )
 
-    # Group identical messages.
-    grouped = df.groupby("normalized")
+
+def audit_label(df, label_column):
+    grouped = df.groupby("normalized", dropna=False)
 
     duplicate_groups = grouped.filter(
-        lambda x: len(x) > 1
+        lambda group: len(group) > 1
     )
 
-    print("===== DUPLICATE AUDIT =====")
-    print("Total records:", len(df))
-    print("Unique normalized messages:", df["normalized"].nunique())
-    print("Duplicate groups:", duplicate_groups["normalized"].nunique())
-
-    # Check whether duplicate messages have conflicting smishing labels.
     conflicts = []
 
     for message, group in grouped:
         if len(group) <= 1:
             continue
 
-        labels = group["smishing label"].unique()
+        labels = group[label_column].dropna().unique()
 
         if len(labels) > 1:
             conflicts.append({
@@ -47,33 +38,42 @@ def main():
                 "count": len(group),
             })
 
-    print("\n===== SMISHING LABEL CONFLICTS =====")
-    print("Conflicting duplicate groups:", len(conflicts))
+    return duplicate_groups, conflicts
 
-    for item in conflicts[:15]:
-        print(item)
 
-    # Check spam label conflicts separately.
-    spam_conflicts = []
+def main():
+    df = pd.read_csv(PATH)
 
-    for message, group in grouped:
-        if len(group) <= 1:
-            continue
+    df["normalized"] = normalize_text(df["message"])
 
-        labels = group["spam label"].astype(str).unique()
+    grouped = df.groupby("normalized", dropna=False)
 
-        if len(labels) > 1:
-            spam_conflicts.append({
-                "message": message,
-                "labels": labels.tolist(),
-                "count": len(group),
-            })
+    duplicate_groups = grouped.filter(
+        lambda group: len(group) > 1
+    )
 
-    print("\n===== SPAM LABEL CONFLICTS =====")
-    print("Conflicting duplicate groups:", len(spam_conflicts))
+    print("===== DUPLICATE AUDIT =====")
+    print("Total records:", len(df))
+    print("Unique normalized messages:", df["normalized"].nunique())
+    print("Duplicate groups:", duplicate_groups["normalized"].nunique())
+    print("Duplicate rows:", len(duplicate_groups))
 
-    for item in spam_conflicts[:15]:
-        print(item)
+    for column in ["smishing label", "spam label"]:
+
+        _, conflicts = audit_label(df, column)
+
+        print(f"\n===== {column.upper()} CONFLICTS =====")
+        print("Conflicting duplicate groups:", len(conflicts))
+
+        for item in conflicts[:10]:
+            print(item)
+
+    print("\n===== MISSING LABELS =====")
+
+    for column in ["smishing label", "spam label"]:
+        print(column, ":", df[column].isna().sum())
+
+    print("\n===== AUDIT COMPLETE =====")
 
 
 if __name__ == "__main__":
