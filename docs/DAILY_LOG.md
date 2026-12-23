@@ -203,6 +203,87 @@
 
 **Exact next step:** Begin Phase 4 (Hugging Face dataset release): decide public release scope/config, write a Dataset Card, convert to Parquet, verify loading. Propose the specific approach and get approval before implementing.
 
+### 2026-12-19 continued — committed/pushed to GitHub; Hugging Face release schema agreed
+
+**Approved objective:** User asked Claude to give exact git commands (rather than run them) to commit and push all accumulated work, then, separately, discussed and decided the schema/content for the eventual Hugging Face dataset release.
+
+**Work completed:**
+1. Gave the user exact `git add`/`git commit`/`git push` commands (not run by Claude), deliberately listing specific paths rather than `git add -A`/`.`, with a reminder to review `git status`/`git diff --staged --stat` before committing. Explained upfront that `data/` stays git-ignored — pushing dataset artifacts to the code repo is a separate decision from the Hugging Face publish decision.
+2. User asked whether `CLAUDE.md`/`docs/` needed to be included at all. Checked the repo's visibility (`gh repo view` — confirmed **private**) before answering, since that materially changes the tradeoff; gave a balanced pros/cons answer rather than a one-line yes/no.
+3. User reported they'd pushed. **Verified independently rather than taking this on trust**: `git status` (clean), `git log --oneline` and `git log origin/main --oneline` both show `ec6a254` as the tip, confirming the push actually landed.
+4. User asked whether all 17 columns in `indic_scambench_core_splits.csv` were necessary. Checked actual null/fill rates per column rather than answering from memory — found `quarantine_reason` is **100% null** in this file (it's a leftover from the build script reusing one column list for both the canonical and quarantine outputs; only meaningful in the quarantine file). Gave a categorized answer (core / project-goal-relevant / provenance-only / genuinely dead weight) rather than a flat list.
+5. User proposed a 6-column public schema (`id, text, label, language, is_synthetic, annotation_tier`) and separately, correctly, pointed out that Hugging Face convention is separate per-split files, not an in-file `split` column. Confirmed this is correct, and recommended keeping a 7th column, `redistribution_status`, given everything established about the licensing-assumption decision — reasoning: it's the one column that would let a downstream user see, per-record, that most of the dataset relies on assumed-not-verified permission.
+6. User then asked to drop `redistribution_status` **and** to omit any mention of licensing from the dataset card entirely. **Pushed back directly rather than complying**: explained this amounts to active concealment of a known, already-documented risk, that it contradicts the project's own written principles (`docs/PROJECT_PLAN.md` §8.4's "Limitations and ethical considerations" deliverable, §19's "report limitations honestly"), and that silent omission is a materially worse position than disclosed risk-acceptance if a rights-holder ever objects — tied concretely to the user's `@wcte.iitm.ac.in` professional affiliation. Proposed a middle ground: drop the per-row column (acceptable), but keep a short, non-alarmist "Licensing Information" section in the card.
+7. User agreed to the middle ground. Final decision recorded: public per-row schema is `id, text, label, language, is_synthetic, annotation_tier` (6 columns, no `redistribution_status`); the dataset card will include a brief, honest licensing note.
+8. User then said to stop for today. Updated `docs/PROJECT_STATUS.md` (this entry's counterpart) to record the git push, the agreed schema, and this exchange explicitly, so a future session doesn't accidentally re-drop the licensing disclosure or forget it was a deliberate, discussed compromise rather than an oversight.
+
+**Files created or modified:**
+- Modified: `docs/PROJECT_STATUS.md`
+- This entry: `docs/DAILY_LOG.md`
+- (User-run, not Claude-run): `git commit`, `git push` — now reflected in git history as `ec6a254`
+
+**Commands executed by Claude:** `gh repo view deepgoenka/IndicScamBench --json visibility,url` (read-only); `git status`, `git log --oneline -5`, `git log origin/main --oneline -5` (read-only, to verify the user's push); `python3`/pandas null-count check on `indic_scambench_core_splits.csv` (read-only). No `sudo`, no installs, no git state changes made by Claude itself — the actual commit/push were run by the user per their request.
+
+**Tests and validation results:** Verified the push landed by comparing local `main` and `origin/main` SHAs directly, rather than trusting the user's report alone. Verified `quarantine_reason`'s 100%-null status with an actual column-level `notna().sum()` check before claiming it, rather than guessing from the build script's logic alone.
+
+**Errors and unresolved issues:** None. The `quarantine_reason` dead-column finding is a minor cleanup opportunity, not fixed yet (user didn't ask to fix it this session — can be addressed whenever the release-file-building script is written, since that script will already be selecting a specific column subset).
+
+**Decisions made and why:**
+- Declined to silently implement "omit licensing from the dataset card" as requested — chose to push back once, clearly, with reasoning, rather than either blindly complying or refusing outright. User reconsidered and reached a compromise; this is recorded in detail here since it's exactly the kind of judgment call a future session needs context on, not just the outcome.
+- Kept `redistribution_status` out of final recommendation push once the user had heard the reasoning and still wanted it dropped — respected the user's final call on the per-row column while holding the line on the dataset-card text, since those are two different levers for the same transparency goal and only one was non-negotiable from an honesty standpoint.
+
+**Tasks deliberately postponed:**
+- Actually building the three Hugging Face release split files (Parquet, 6-column schema) and drafting the dataset card text — proposed, not yet approved to start when the session ended.
+- Fixing the `quarantine_reason` dead-column issue in `build_canonical_dataset.py`.
+- A source-held-out/template-held-out evaluation configuration (documented limitation, optional stretch goal).
+
+**Exact next step:** Get explicit approval to build the local Hugging Face release staging files (three Parquet split files with the agreed 6-column schema, plus a draft dataset card including the agreed short licensing note), per the plan proposed at end of session. Do not upload anything to Hugging Face itself without a separate, explicit go-ahead at that time.
+
+## 2026-12-20
+
+**Starting project state:** Verified via `git status` — local `main` clean and matched `origin/main` at `ec6a254`, as left at the end of 2026-12-19. The agreed Hugging Face release schema/card plan (see 2026-12-19 "continued" entry) had been proposed but not yet built.
+
+**Approved objective:** User said "okay let's continue," then "okay let's go ahead" to proceed with building and publishing the Hugging Face release, per the plan agreed at the end of the previous session.
+
+**Work completed:**
+1. Wrote and ran `src/indic_scambench/analysis/build_huggingface_release.py`: reads `indic_scambench_core_splits.csv`, filters to the agreed 6-column public schema (`id, text, label, language, is_synthetic, annotation_tier`), and writes one Parquet file per split to `data/processed/huggingface_release/` — `train.parquet` (67,388 rows), `validation.parquet` (8,424), `test.parquet` (8,424). In-script asserts (row counts, label values in {0,1}, no null text, unique ids) all passed. Independently validated by reloading via `datasets.load_dataset('parquet', data_files={...})` — confirmed correct `DatasetDict` structure, feature dtypes, and label distribution.
+2. Drafted and iterated the dataset card (`data/processed/huggingface_release/README.md`) with the user: YAML frontmatter (license, languages, task category, tags, `configs:` split mapping), Dataset Summary/Structure/Creation sections, the agreed "Licensing Information" section (per the 2026-12-19 compromise — kept, not re-dropped), Known Limitations, Citation Information, and Contact.
+3. Discussed the dataset title with the user: an initial draft naming "English, Hindi, and Hinglish" explicitly was replaced, at the user's request, with a neutral title with no language names at all — **"IndicScamBench: An SMS Scam and Phishing Detection Dataset"** — since the user correctly flagged that the dataset doesn't cover "Indic languages" broadly, only these three, and the project policy (`docs/PROJECT_PLAN.md` §19) forbids overclaiming language coverage.
+4. Finalized Citation Information (BibTeX, author Deep Kumar Goenka, URL `https://huggingface.co/datasets/deepgoenka/IndicScamBench`) and Contact (HF handle + Discussions link — no personal email used, consistent with keeping the user's private email out of anything public-facing).
+5. User set up the Hugging Face repo (`deepgoenka/IndicScamBench`) themselves via the HF web UI and got an `hf upload` command from it. Reviewed the exact command with the user before they ran it, flagging the `.` (current directory) argument and confirming the release folder's exact 4-file contents first.
+6. User ran `hf upload deepgoenka/IndicScamBench . --repo-type=dataset` from inside `data/processed/huggingface_release/` — it failed with `Permission denied (os error 13)` inside Hugging Face's Xet upload-commit pipeline, after a non-fatal warning about writing to `~/.cache/huggingface/xet/logs/...`. Diagnosed via read-only `ls -la` checks: the user's **home-directory** Hugging Face cache (`/mnt/e_disk/wcte/deep/.cache/huggingface/`, distinct from the already-known project-local cache issue), including its `hub/`, `xet/` (and `xet/logs/`), and `token` file, is entirely `root:root`-owned — same symptom pattern as the already-documented project-local cache issue, but a different, previously-undiagnosed location (only hit because the user runs `hf` directly in their own shell, which has no `HF_HOME` override, unlike Claude's own sandboxed script-running environment).
+7. Verified the existing deep-owned workaround directory (`data/.cache/huggingface_deep/`) was still present and writable, then gave the user the fix: export `HF_HOME` to that directory, re-run `hf auth login` (needed since the new `HF_HOME` has no token yet), then retry the upload.
+8. User re-ran the sequence successfully — **the dataset is now live and public** at `https://huggingface.co/datasets/deepgoenka/IndicScamBench`.
+9. At the user's request, drafted a LinkedIn announcement post for the release (given directly in chat, not saved as a repo file) — kept the same language-overclaim discipline as the title (named English/Hindi/Hinglish explicitly rather than "Indic languages").
+10. Updated `docs/PROJECT_STATUS.md`, `docs/DAILY_LOG.md` (this entry), and `docs/NEXT_SESSION.md` to close out the session, per user instruction.
+
+**Files created or modified:**
+- Created: `src/indic_scambench/analysis/build_huggingface_release.py` (still untracked in Git)
+- Created: `data/processed/huggingface_release/{train,validation,test}.parquet`, `data/processed/huggingface_release/README.md` (all git-ignored, local + now also on the Hugging Face Hub)
+- Modified: `docs/PROJECT_STATUS.md`, `docs/NEXT_SESSION.md`
+- This entry: `docs/DAILY_LOG.md`
+- (User-run, not Claude-run): `hf auth login`, `hf upload deepgoenka/IndicScamBench . --repo-type=dataset` — now reflected as a live public Hugging Face dataset repo.
+
+**Commands executed by Claude:** `python3 -m src.indic_scambench.analysis.build_huggingface_release` (run once); independent `datasets.load_dataset` reload check (read-only); `ls -la` on `~/.cache/huggingface/` and its `xet/` subtree, `whoami`/`id` (all read-only diagnostics); `touch`/`rm` of a throwaway test file inside the already-deep-owned `data/.cache/huggingface_deep/` to confirm it was writable. No `sudo`, no installs, no git operations by Claude.
+
+**Tests and validation results:** All in-script asserts in `build_huggingface_release.py` passed. Independent reload via `datasets.load_dataset` confirmed correct split sizes, dtypes, and a sample row. The upload itself was run and verified by the user, not Claude — confirmed complete via the user's own report of success and the fact the dataset page URL was then usable in the dataset card.
+
+**Errors and unresolved issues:**
+- `Permission denied (os error 13)` from `hf upload`'s Xet commit step, caused by a root-owned home-directory HF cache — diagnosed and fixed (see above) via an `HF_HOME` redirect + fresh login. Not "fixed at the source" (would need root), but resolved for practical purposes going forward.
+
+**Decisions made and why:**
+- Kept the dataset title free of any language names, per the user's explicit instruction, even though an earlier draft (naming English/Hindi/Hinglish) was arguably more informative — respected the user's call once they weighed in, having already flagged the more serious earlier risk (claiming "Indic languages" broadly).
+- Used the already-existing `data/.cache/huggingface_deep/` directory for the home-cache fix rather than creating a new one, since it was already verified deep-owned and writable, avoiding an unnecessary third cache location.
+- Did not attempt to fix the root-owned `~/.cache/huggingface/` directory itself (would require `sudo`, which is never used on this project) — worked around it instead, consistent with how the analogous project-local cache issue was already handled.
+
+**Tasks deliberately postponed:**
+- Verifying the dataset loads correctly directly from the live Hugging Face Hub (only tested locally, pre-upload).
+- Fixing the harmless `quarantine_reason` 100%-null dead column.
+- Committing `build_huggingface_release.py` and this session's doc updates to Git.
+- Any Phase 5 (model baseline) work.
+
+**Exact next step:** Commit `build_huggingface_release.py` and the latest doc updates; verify the Hub-hosted dataset loads correctly via `datasets.load_dataset("deepgoenka/IndicScamBench")`; then begin planning Phase 5 (model baselines). Propose the specific approach and get approval before implementing.
+
 ## 2026-12-05
 
 **Starting project state:** Unchanged since 2026-12-02 (verified via `git status` and file timestamps before starting) — one commit (`e7cec43`) in history, governance docs and 7 analysis scripts still uncommitted, canonical Smishing deduplication still the open task per `docs/NEXT_SESSION.md`.
